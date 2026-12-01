@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import map, weather
+from app.controllers import map, weather, status
 
 app = FastAPI(title="Scalable Pi Backend")
 
@@ -21,8 +21,9 @@ app.add_middleware(
 )
 
 # Register APIRouters dynamically under unified namespace
-app.include_router(map.router)
-app.include_router(weather.router)
+app.include_router(map.router, prefix="/api")
+app.include_router(weather.router, prefix="/api")
+app.include_router(status.router, prefix="/api")
 
 @app.get("/")
 def root():
