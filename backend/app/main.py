@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from app.controllers import map, weather, status
+from app.dependencies import verify_api_key
+from app.controllers import status
 
 app = FastAPI(title="Scalable Pi Backend")
 
@@ -8,7 +9,7 @@ app = FastAPI(title="Scalable Pi Backend")
 origins = [
     "http://localhost:5500",        # Local Live Server development
     "http://127.0.0.1:5500",
-    "https://github.io" # Your production frontend GitHub repo site
+    "https://jamesnatoli.github.io" # Your production frontend GitHub repo site
 ]
 
 # Apply CORSMiddleware to your application instance
@@ -21,9 +22,10 @@ app.add_middleware(
 )
 
 # Register APIRouters dynamically under unified namespace
-app.include_router(map.router, prefix="/api")
-app.include_router(weather.router, prefix="/api")
-app.include_router(status.router, prefix="/api")
+#app.include_router(map.router, prefix="/api")
+#app.include_router(weather.router, prefix="/api")
+# /api keeps it separate from jellyfin and dependencies locks it down
+app.include_router(status.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")
 def root():
