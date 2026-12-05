@@ -4,9 +4,6 @@ import time
 from datetime import datetime
 from fastapi import APIRouter, Header, HTTPException
 
-# delete this
-import requests
-
 router = APIRouter()
 
 # Set a secret key (or store it in an environment variable later)
@@ -29,15 +26,15 @@ async def get_bus_time(x_api_key: str = Header(None)):
     # Query the transit API
     try:
         async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
-            response = await client.request("GET", transit_url, headers=headers, content=payload)
+            response = await client.request("GET", transit_url, headers=headers, data=payload)
             status_code = response.status_code
             if status_code in (200, 302):
                 jellyfin_status = "ONLINE"
     except httpx.RequestError:
         jellyfin_status = "DOWN"
-    
+
     data = response.json()
-    
+
     route_departures = data['route_departures']
     next_departure_time = ''
     for dep in route_departures:
@@ -50,27 +47,4 @@ async def get_bus_time(x_api_key: str = Header(None)):
     return {
         "departure_time": next_departure_time,
         "http_code": status_code,
-    }
-
-# OLD STUFF
-async def check_server_status(x_api_key: str = Header(None)):
-    funnel_url = "https://ubuntu.tailb32b93.ts.net/web/"
-    jellyfin_status = "DOWN"
-    status_code = 0
-
-    # Check the public Tailscale Funnel URL
-    try:
-        async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
-            response = await client.get(funnel_url)
-            status_code = response.status_code
-            if status_code in (200, 302):
-                jellyfin_status = "ONLINE"
-    except httpx.RequestError:
-        jellyfin_status = "DOWN"
-
-    # Return structured JSON for Apple Shortcuts
-    return {
-        "jellyfin": jellyfin_status,
-        "http_code": status_code,
-        "fastapi": "ONLINE"
     }
