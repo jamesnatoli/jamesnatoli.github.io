@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.dependencies import verify_api_key
-from app.controllers import status
+from app.controllers import status, bustime
 
 app = FastAPI(title="Scalable Pi Backend")
 
@@ -26,6 +26,7 @@ app.add_middleware(
 #app.include_router(weather.router, prefix="/api")
 # /api keeps it separate from jellyfin and dependencies locks it down
 app.include_router(status.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router(bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")
 def root():
