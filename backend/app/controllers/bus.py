@@ -29,14 +29,13 @@ async def get_bus_time(x_api_key: str = Header(None)):
     # Query the transit API
     try:
         async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
-            response = await client.get(transit_url, headers=headers, data=payload))
+            response = await client.request("GET", transit_url, headers=headers, content=payload)
             status_code = response.status_code
             if status_code in (200, 302):
                 jellyfin_status = "ONLINE"
     except httpx.RequestError:
         jellyfin_status = "DOWN"
     
-    #response = requests.request("GET", url, headers=headers, data=payload)
     data = response.json()
     
     route_departures = data['route_departures']
