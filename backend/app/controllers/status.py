@@ -4,9 +4,6 @@ from fastapi import APIRouter, Header, HTTPException
 
 router = APIRouter()
 
-# Set a secret key (or store it in an environment variable later)
-API_SECRET = os.getenv("SHORTCUT_API_KEY")
-
 @router.get("/status")
 async def check_server_status(x_api_key: str = Header(None)):
     funnel_url = "https://ubuntu.tailb32b93.ts.net/web/"

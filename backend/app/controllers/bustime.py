@@ -6,9 +6,6 @@ from fastapi import APIRouter, Header, HTTPException
 
 router = APIRouter()
 
-# Set a secret key (or store it in an environment variable later)
-API_SECRET = os.getenv("SHORTCUT_API_KEY")
-
 @router.get("/bustime")
 async def get_bus_time(x_api_key: str = Header(None)):
 

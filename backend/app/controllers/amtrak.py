@@ -10,9 +10,6 @@ import sys
 
 router = APIRouter( prefix="/amtrak", tags=["Amtrak"])
 
-# Set a secret key (or store it in an environment variable later)
-API_SECRET = os.getenv("SHORTCUT_API_KEY")
-
 # Object wrapper for dictionary
 class Struct:
     def __init__(self, **entries):
