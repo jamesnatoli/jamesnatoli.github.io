@@ -1,7 +1,7 @@
 # API headers
 import os
 import httpx
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, HTTPException
 
 # Program headers
 import re

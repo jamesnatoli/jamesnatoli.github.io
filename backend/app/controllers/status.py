@@ -1,11 +1,11 @@
 import os
 import httpx
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
 
 @router.get("/status")
-async def check_server_status(x_api_key: str = Header(None)):
+async def check_server_status():
     funnel_url = "https://ubuntu.tailb32b93.ts.net/web/"
     jellyfin_status = "DOWN"
     status_code = 0

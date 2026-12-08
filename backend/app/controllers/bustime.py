@@ -2,12 +2,12 @@ import os
 import httpx
 import time
 from datetime import datetime
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
 
 @router.get("/bustime")
-async def get_bus_time(x_api_key: str = Header(None)):
+async def get_bus_time():
 
     currentTime = time.time()
     endpoint_url = 'https://external.transitapp.com/v4/public/stop_departures'
