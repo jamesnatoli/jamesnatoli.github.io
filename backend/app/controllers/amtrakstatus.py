@@ -1,0 +1,110 @@
+# API headers
+import os
+import httpx
+from fastapi import APIRouter, Header, HTTPException
+
+# Program headers
+import re
+import geopy.distance
+import sys
+
+router = APIRouter()
+
+# Set a secret key (or store it in an environment variable later)
+API_SECRET = os.getenv("SHORTCUT_API_KEY")
+
+# Object wrapper for dictionary
+class Struct:
+    def __init__(self, **entries):
+        self.__dict__.update(entries)
+
+    def __repr__(self):
+        return '<%s>' % str('\n '.join('%s : %s' % (k, repr(v)) for (k, v) in self.__dict__.items()))
+
+    def __getattr__( self, attr):
+        value = self.__dict__.get(attr)
+        if not value:
+            print(f'Warning: \'Struct\' object has no attribute \'{attr}\', returning -1')
+            return -1
+        else:
+            return value
+
+class Amtrak:
+    def __init__( self):
+        self.api = 'https://api-v3.amtraker.com/v3/'
+        self.http_code = -1
+
+    async def makeRequest( self, url):
+        try:
+            async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
+                response = await client.get( url)
+                self.http_code = response.status_code
+        except httpx.RequestError:
+            print('ERROR')
+
+        return response.json()
+
+    async def fetchAllTrains( self):
+        data = await self.makeRequest( self.api + 'trains')
+        return [ Struct(**v[0]) for k, v in data.items()]
+
+    def fetchTrain( self, trainID):
+        data = self.makeRequest( self.api + 'trains/' + str(trainID))
+        return Struct(**data[str(trainID)][0])
+
+    def fetchAllStations( self):
+        data = self.makeRequest( self.api + 'stations')
+        return [ Struct(**v) for k, v in data.items()]
+
+    def fetchStation( self, stationID):
+        data = self.makeRequest( self.api + 'stations/' + stationID)
+        return Struct(**data[stationID])
+
+    def fetchFastestTrain( self, plot=False):
+        fastestTrain = Struct()
+        fastestVelocity = -1
+        allVelocities = []
+
+        for train in self.fetchAllTrains():
+            if train.trainState != 'Active': continue
+            howFast = train.velocity
+            allVelocities.append( howFast)
+            if howFast > fastestVelocity:
+                fastestVelocity = howFast
+                fastestTrain = train
+
+        print(f'{fastestTrain.routeName} from {fastestTrain.origName} towards {fastestTrain.destName} is travelling {round(fastestVelocity, 2)} mph')
+
+    async def fetchClosestTrain( self, userLat, userLon):
+        closestTrain = Struct()
+        closestDistance = geopy.distance.Distance(kilometers=999999)
+        allDistances = []
+
+        for train in await self.fetchAllTrains():
+            if train.trainState != 'Active': continue
+            howClose = geopy.distance.geodesic( (train.lat, train.lon), (userLat, userLon))
+            if howClose < closestDistance:
+                closestDistance = howClose
+                closestTrain = train
+
+        provider = ''
+        if closestTrain.provider == 'Amtrak':
+            provider = closestTrain.provider + ' '
+
+        return f'{provider}{closestTrain.routeName} {closestTrain.trainNum} from {closestTrain.origName} to {closestTrain.destName} is {round(closestDistance.miles, 2)} miles away travelling {closestTrain.heading} towards {closestTrain.eventName} at {round(closestTrain.velocity, 2)} mph'
+        #print(f'{provider}{closestTrain.routeName} {closestTrain.trainNum} from {closestTrain.origName} to {closestTrain.destName} is {round(closestDistance.miles, 2)} miles away travelling {closestTrain.heading} towards {closestTrain.eventName} at {round(closestTrain.velocity, 2)} mph')
+
+@router.get("/amtrakstatus")
+async def get_amtrak_status( lat: str, lon: str):
+    amtrak = Amtrak()
+
+    # Get input from iphone
+    # iphone_input = tuple(sys.stdin.read().strip().split(','))
+
+    closestTrain = await amtrak.fetchClosestTrain( lat, lon)
+
+    # Return structured JSON for Apple Shortcuts
+    return {
+        "closest_train": closestTrain,
+        "http_code": amtrak.http_code,
+    }

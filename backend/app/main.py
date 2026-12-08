@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.dependencies import verify_api_key
-from app.controllers import status, bustime
+from app.controllers import status, bustime, amtrakstatus
 
 app = FastAPI(title="Scalable Pi Backend")
 
@@ -27,6 +27,7 @@ app.add_middleware(
 # /api keeps it separate from jellyfin and dependencies locks it down
 app.include_router(status.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router(bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router(amtrakstatus.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")
 def root():
