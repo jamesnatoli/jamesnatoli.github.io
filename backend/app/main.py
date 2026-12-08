@@ -1,23 +1,32 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.dependencies import verify_api_key
-from app.controllers import status, bustime, amtrak
+from app.controllers import status, bustime, amtrak, jellyfin
+from app.services.worker import start_jellyfin_worker
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Runs once when Uvicorn starts
+    start_jellyfin_worker()
+    yield
 
 app = FastAPI(
     title="Scalable Pi Backend",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
-    openapi_url="/api/openapi.json"
+    openapi_url="/api/openapi.json",
+    lifespan=lifespan
 )
 
-# Define allowed origins (replace with your production GitHub Pages URL later)
+# Allowed origins
 origins = [
     "http://localhost:5500",        # Local Live Server development
     "http://127.0.0.1:5500",
-    "https://jamesnatoli.github.io" # Your production frontend GitHub repo site
+    "https://jamesnatoli.github.io" # Production frontend GitHub repo site
 ]
 
-# Apply CORSMiddleware to your application instance
+# Apply CORSMiddleware to application instance
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -27,12 +36,11 @@ app.add_middleware(
 )
 
 # Register APIRouters dynamically under unified namespace
-#app.include_router(map.router, prefix="/api")
-#app.include_router(weather.router, prefix="/api")
 # /api keeps it separate from jellyfin and dependencies locks it down
-app.include_router(status.router, prefix="/api", dependencies=[Depends(verify_api_key)])
-app.include_router(bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
-app.include_router(amtrak.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router( status.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router( bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router( amtrak.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router( jellyfin.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")
 def root():
