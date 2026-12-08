@@ -100,6 +100,14 @@ class Amtrak:
 
 @router.get("/closest")
 async def get_closest_amtrak( lat: str, lon: str):
+    """
+    Fetches all active Amtrak trains from the Amtraker v3 API and calculates
+    the closest train to the provided GPS coordinates.
+
+    - **lat**: Current latitude (e.g., `38.9822`)
+    - **lon**: Current longitude (e.g., `-94.6708`)
+    """
+    
     amtrak = Amtrak()
 
     closest_train = await amtrak.fetch_closest_train( lat, lon)
@@ -112,6 +120,11 @@ async def get_closest_amtrak( lat: str, lon: str):
 
 @router.get("/fastest")
 async def get_fastest_amtrak():
+    """
+    Fetches all active Amtrak trains from the Amtraker v3 API and calculates
+    the fastest train.
+    """
+    
     amtrak = Amtrak()
 
     fastest_train = await amtrak.fetch_fastest_train()

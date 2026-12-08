@@ -3,7 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.dependencies import verify_api_key
 from app.controllers import status, bustime, amtrak
 
-app = FastAPI(title="Scalable Pi Backend")
+app = FastAPI(
+    title="Scalable Pi Backend",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json"
+)
 
 # Define allowed origins (replace with your production GitHub Pages URL later)
 origins = [
