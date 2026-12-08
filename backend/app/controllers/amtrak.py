@@ -8,7 +8,7 @@ import re
 import geopy.distance
 import sys
 
-router = APIRouter()
+router = APIRouter( prefix="/amtrak", tags=["Amtrak"])
 
 # Set a secret key (or store it in an environment variable later)
 API_SECRET = os.getenv("SHORTCUT_API_KEY")
@@ -60,12 +60,12 @@ class Amtrak:
         data = self.makeRequest( self.api + 'stations/' + stationID)
         return Struct(**data[stationID])
 
-    def fetchFastestTrain( self, plot=False):
+    async def fetch_fastest_train( self, plot=False):
         fastestTrain = Struct()
         fastestVelocity = -1
         allVelocities = []
 
-        for train in self.fetchAllTrains():
+        for train in await self.fetchAllTrains():
             if train.trainState != 'Active': continue
             howFast = train.velocity
             allVelocities.append( howFast)
@@ -73,9 +73,14 @@ class Amtrak:
                 fastestVelocity = howFast
                 fastestTrain = train
 
-        print(f'{fastestTrain.routeName} from {fastestTrain.origName} towards {fastestTrain.destName} is travelling {round(fastestVelocity, 2)} mph')
+        provider = ''
+        if fastestTrain.provider == 'Amtrak':
+            provider = fastestTrain.provider + ' '
 
-    async def fetchClosestTrain( self, userLat, userLon):
+        return f'{provider}{fastestTrain.routeName} {fastestTrain.trainNum} from {fastestTrain.origName} to {fastestTrain.destName} is travelling {fastestTrain.heading} at {round(fastestVelocity, 2)} mph'
+        # print(f'{fastestTrain.routeName} from {fastestTrain.origName} towards {fastestTrain.destName} is travelling {round(fastestVelocity, 2)} mph')
+
+    async def fetch_closest_train( self, userLat, userLon):
         closestTrain = Struct()
         closestDistance = geopy.distance.Distance(kilometers=999999)
         allDistances = []
@@ -92,19 +97,27 @@ class Amtrak:
             provider = closestTrain.provider + ' '
 
         return f'{provider}{closestTrain.routeName} {closestTrain.trainNum} from {closestTrain.origName} to {closestTrain.destName} is {round(closestDistance.miles, 2)} miles away travelling {closestTrain.heading} towards {closestTrain.eventName} at {round(closestTrain.velocity, 2)} mph'
-        #print(f'{provider}{closestTrain.routeName} {closestTrain.trainNum} from {closestTrain.origName} to {closestTrain.destName} is {round(closestDistance.miles, 2)} miles away travelling {closestTrain.heading} towards {closestTrain.eventName} at {round(closestTrain.velocity, 2)} mph')
 
-@router.get("/amtrakstatus")
-async def get_amtrak_status( lat: str, lon: str):
+@router.get("/closest")
+async def get_closest_amtrak( lat: str, lon: str):
     amtrak = Amtrak()
 
-    # Get input from iphone
-    # iphone_input = tuple(sys.stdin.read().strip().split(','))
-
-    closestTrain = await amtrak.fetchClosestTrain( lat, lon)
+    closest_train = await amtrak.fetch_closest_train( lat, lon)
 
     # Return structured JSON for Apple Shortcuts
     return {
-        "closest_train": closestTrain,
+        "closest_train": closest_train,
+        "http_code": amtrak.http_code,
+    }
+
+@router.get("/fastest")
+async def get_fastest_amtrak():
+    amtrak = Amtrak()
+
+    fastest_train = await amtrak.fetch_fastest_train()
+
+    # Return structured JSON for Apple Shortcuts
+    return {
+        "fastest_train": fastest_train,
         "http_code": amtrak.http_code,
     }
