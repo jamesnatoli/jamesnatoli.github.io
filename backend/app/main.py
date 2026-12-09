@@ -49,11 +49,11 @@ app.add_middleware(
 )
 
 # Public Routes
-app.include_router( bustime.router, prefix="/api")
 app.include_router( amtrak.router, prefix="/api")
 app.include_router( status.router, prefix="/api")
 
 # Private Routes
+app.include_router( bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router( jellyfin.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")
