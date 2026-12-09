@@ -1,15 +1,22 @@
 # API headers
-import os
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 from app.dependencies import limiter
 
 # Program headers
+import time
+import asyncio
 import re
 import geopy.distance
 import sys
 
 router = APIRouter( prefix="/amtrak", tags=["Amtrak"])
+
+# Module-level cache shared across all incoming requests
+_trains_cache: list | None = None
+_cache_timestamp: float = 0.0
+_cache_lock = asyncio.Lock()
+CACHE_TTL_SECONDS = 30.0
 
 # Object wrapper for dictionary
 class Struct:
@@ -43,9 +50,31 @@ class Amtrak:
         return response.json()
 
     async def fetchAllTrains( self):
-        data = await self.makeRequest( self.api + 'trains')
-        return [ Struct(**v[0]) for k, v in data.items()]
+        global _trains_cache, _cache_timestamp
 
+        # Fast path, return cached trains if less than 30 seconds old
+        now = time.monotonic()
+        if _trains_cache is not None and (now - _cache_timestamp) < CACHE_TTL_SECONDS:
+            self.http_code = 200  # Indicate valid cached data
+            return _trains_cache
+
+        # Lock ensures only one request hits Amtraker if multiple users load at once
+        async with _cache_lock:
+            now = time.monotonic()
+            if _trains_cache is not None and (now - _cache_timestamp) < CACHE_TTL_SECONDS:
+                self.http_code = 200
+                return _trains_cache
+
+            data = await self.makeRequest(self.api + 'trains')
+            if data:
+                _trains_cache = [Struct(**v[0]) for k, v in data.items()]
+                _cache_timestamp = time.monotonic()
+            elif _trains_cache is not None:
+                # Fallback to stale cache if Amtraker temporarily fails
+                return _trains_cache
+
+            return _trains_cache or []
+        
     def fetchTrain( self, trainID):
         data = self.makeRequest( self.api + 'trains/' + str(trainID))
         return Struct(**data[str(trainID)][0])
