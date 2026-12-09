@@ -1,7 +1,13 @@
+# General Imports
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
-from app.dependencies import verify_api_key
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+
+# API Imports
+from app.dependencies import verify_api_key, limiter
 from app.controllers import status, bustime, amtrak, jellyfin
 from app.services.worker import start_jellyfin_worker
 
@@ -11,6 +17,7 @@ async def lifespan(app: FastAPI):
     start_jellyfin_worker()
     yield
 
+# Register the api (app)
 app = FastAPI(
     title="Scalable Pi Backend",
     docs_url="/api/docs",
@@ -18,6 +25,12 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
     lifespan=lifespan
 )
+
+# Register slowapi rate limiter state and 429 error handler
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# adds default rate limit defined in app.dependencies
+app.add_middleware(SlowAPIMiddleware)
 
 # Allowed origins
 origins = [
@@ -35,11 +48,12 @@ app.add_middleware(
     allow_headers=["*"],  # Allows all HTTP headers
 )
 
-# Register APIRouters dynamically under unified namespace
-# /api keeps it separate from jellyfin and dependencies locks it down
-app.include_router( status.router, prefix="/api", dependencies=[Depends(verify_api_key)])
-app.include_router( bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
-app.include_router( amtrak.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+# Public Routes
+app.include_router( bustime.router, prefix="/api")
+app.include_router( amtrak.router, prefix="/api")
+app.include_router( status.router, prefix="/api")
+
+# Private Routes
 app.include_router( jellyfin.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")

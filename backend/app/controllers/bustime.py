@@ -2,12 +2,17 @@ import os
 import httpx
 import time
 from datetime import datetime
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from app.dependencies import limiter
 
 router = APIRouter()
 
-@router.get("/bustime")
+@router.get("/bustime", summary="Get the next bus arrival")
 async def get_bus_time():
+    """
+    Queries the transit API for the next RideKC 403 bus
+    arrival at the "On Antioch at Santa Fe Southbound" stop
+    """
 
     currentTime = time.time()
     endpoint_url = 'https://external.transitapp.com/v4/public/stop_departures'

@@ -1,7 +1,8 @@
 # API headers
 import os
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from app.dependencies import limiter
 
 # Program headers
 import re
@@ -95,7 +96,7 @@ class Amtrak:
 
         return f'{provider}{closestTrain.routeName} {closestTrain.trainNum} from {closestTrain.origName} to {closestTrain.destName} is {round(closestDistance.miles, 2)} miles away travelling {closestTrain.heading} towards {closestTrain.eventName} at {round(closestTrain.velocity, 2)} mph'
 
-@router.get("/closest")
+@router.get("/closest", summary="Find closest Amtrak train")
 async def get_closest_amtrak( lat: str, lon: str):
     """
     Fetches all active Amtrak trains from the Amtraker v3 API and calculates
@@ -115,7 +116,7 @@ async def get_closest_amtrak( lat: str, lon: str):
         "http_code": amtrak.http_code,
     }
 
-@router.get("/fastest")
+@router.get("/fastest", summary="Fetches the fastest Amtrak train")
 async def get_fastest_amtrak():
     """
     Fetches all active Amtrak trains from the Amtraker v3 API and calculates
