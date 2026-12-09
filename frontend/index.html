@@ -43,8 +43,14 @@
               output.textContent = `Connection Failed: ${err.message}`;
           }
       });
-      document.write(getRandomNumber());
-      document.write(getRandomInt(1, 10));
     </script>
+    <p id="random-float"></p>
+    <p id="random-int"></p>
+    
+    <script>
+      document.getElementById("random-float").textContent = "Random float: " + getRandomNumber();
+      document.getElementById("random-int").textContent = "Random int: " + getRandomInt(1, 10);
+    </script>
+
   </body>
 </html>
