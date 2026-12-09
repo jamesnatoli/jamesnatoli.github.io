@@ -1,23 +1,50 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hello World!</title>
     <meta name="description" content="Our first page">
     <meta name="keywords" content="html tutorial template">
     <link rel="shortcut icon" href="#">
     <script src="script.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+      button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+      pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; }
+    </style>
   </head>
-
+  
   <body>
     <h1>Some Paragraphs</h1>
     <p> Content goes here... </p>
     <p> More content would go here... </p>
     <script>
       let d = new Date();
-      // alert("Today's date is " + d);
+      alert("Today's date is " + d);
+    </script>
+    
+    <button id="test-btn">Ping Raspberry Pi</button>
+    <pre id="output">Click the button to test the connection...</pre>
+
+    <script>
+      document.getElementById("test-btn").addEventListener("click", async () => {
+          const output = document.getElementById("output");
+          output.textContent = "Connecting to Raspberry Pi...";
+	  
+          try {
+              const response = await fetch("https://ubuntu.tailb32b93.net/api/ping");
+              if (!response.ok) {
+                  throw new Error(`HTTP Error: ${response.status}`);
+              }
+              const data = await response.json();
+              output.textContent = JSON.stringify(data, null, 2);
+          } catch (err) {
+              output.textContent = `Connection Failed: ${err.message}`;
+          }
+      });
       document.write(getRandomNumber());
       document.write(getRandomInt(1, 10));
-      document.write(getNextDepartute());
     </script>
   </body>
 </html>

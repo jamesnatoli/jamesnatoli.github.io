@@ -45,3 +45,10 @@ app.include_router( jellyfin.router, prefix="/api", dependencies=[Depends(verify
 @app.get("/")
 def root():
     return {"status": "healthy"}
+
+@app.get("/api/ping")
+def ping():
+    return {
+        "status": "healthy",
+        "message": "Hello, World!"
+    }
