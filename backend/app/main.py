@@ -8,7 +8,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 # API Imports
 from app.dependencies import verify_api_key, limiter
-from app.controllers import status, bustime, amtrak, jellyfin
+from app.controllers import status, bustime, amtrak, update_note,jellyfin
 from app.services.worker import start_jellyfin_worker
 
 @asynccontextmanager
@@ -54,6 +54,7 @@ app.include_router( status.router, prefix="/api")
 
 # Private Routes
 app.include_router( bustime.router, prefix="/api", dependencies=[Depends(verify_api_key)])
+app.include_router( update_note.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router( jellyfin.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 
 @app.get("/")
