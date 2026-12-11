@@ -39,4 +39,4 @@ async def get_note():
     if not note_file.exists():
         raise HTTPException( status_code=404, detail="Note not synced yet")
 
-    return json.loads( note_file.read_text( encoding="utf-8")
+    return json.loads( note_file.read_text( encoding="utf-8"))

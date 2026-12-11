@@ -8,7 +8,7 @@ from app.dependencies import limiter
 router = APIRouter()
 
 @router.get("/bustime", summary="Get the next bus arrival")
-@limit.limit("5/minute") # enforce the Transit API limit
+@limiter.limit("5/minute") # enforce the Transit API limit
 async def get_bus_time( request: Request):
     """
     Queries the transit API for the next RideKC 403 bus
