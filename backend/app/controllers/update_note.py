@@ -21,13 +21,13 @@ async def update_note( payload: NotePayload):
     """
 
     # Writing to a temp file ensures the GET never returns half-written file
-    temp_file = note_file.with_suffix("temp")
+    temp_file = note_file.with_suffix(".tmp")
     temp_file.write_text( payload.model_dump_json( indent=2), encoding="utf-8")
     os.replace( temp_file, note_file)
 
     # Return structured JSON for Apple Shortcuts
     return {
-        "message": "Note updated",
+        "message": "Note updated"
     }
 
 @router.get("/note", response_model=NotePayload, summary="Get the contents of the note")
