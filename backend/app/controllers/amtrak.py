@@ -1,7 +1,6 @@
 # API headers
 import httpx
 from fastapi import APIRouter, HTTPException, Request
-from app.dependencies import limiter
 
 # Program headers
 import time
