@@ -8,12 +8,20 @@ from slowapi.middleware import SlowAPIMiddleware
 
 # API Imports
 from app.dependencies import verify_api_key, limiter
-from app.controllers import status, bustime, amtrak, update_note,jellyfin
+from app.controllers import status, bustime, amtrak, update_note, jellyfin
 from app.services.worker import start_jellyfin_worker
+import logging
+
+logging.basicConfig(
+    # Change to logging.DEBUG when troubleshooting
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    force=True
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Runs once when Uvicorn starts
+    # Runs once when Uvicorn starts and keeps the queue alive
     start_jellyfin_worker()
     yield
 
