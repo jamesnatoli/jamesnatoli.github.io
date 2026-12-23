@@ -3,7 +3,6 @@
 
 # This incredible api
 import tmdbsimple as tmdb
-tmdb.API_KEY = os.getenv("TMDB_API_KEY")
 
 from pathlib import Path
 import subprocess
@@ -12,6 +11,8 @@ import re
 import os
 from tqdm import tqdm
 import logging
+
+tmdb.API_KEY = os.getenv("TMDB_API_KEY")
 
 logger = logging.getLogger(__name__)
 
