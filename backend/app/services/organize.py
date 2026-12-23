@@ -3,7 +3,7 @@
 
 # This incredible api
 import tmdbsimple as tmdb
-tmdb.API_KEY = '5587ae2ba7f97445ae7853fc879bc044'
+tmdb.API_KEY = os.getenv("TMDB_API_KEY")
 
 from pathlib import Path
 import subprocess
